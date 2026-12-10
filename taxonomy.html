@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Taxonomy 16S - Clinical Metagenomics</title>
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  </head>
+  <body>
+    <div class="landing-container">
+      <header class="hero">
+        <div class="header-top">
+          <a href="./index.html" class="back-btn" title="Back to Home">
+            <i class="fa-solid fa-arrow-left"></i>
+          </a>
+        </div>
+        <h1>Taxonomy 16S</h1>
+        <p>Microbial Taxonomy Tracking & Project Dashboard</p>
+      </header>
+
+      <main class="nav-cards">
+        <a href="./tracker.html?type=endometrial-samples" class="nav-card">
+          <i class="fa-solid fa-venus"></i>
+          <h2>Endometrial</h2>
+          <p>Endometrial Sample Tracking</p>
+        </a>
+
+        <a href="./tracker.html?type=other-clinical-samples" class="nav-card">
+          <i class="fa-solid fa-stethoscope"></i>
+          <h2>Other Clinical Samples</h2>
+          <p>Other Clinical Sample Tracking</p>
+        </a>
+
+        <div class="nav-card disabled" title="No Sepsis samples in the sheet yet">
+          <i class="fa-solid fa-droplet"></i>
+          <h2>Sepsis</h2>
+          <p>No samples yet</p>
+        </div>
+
+        <a href="./ont-validation.html" class="nav-card">
+          <i class="fa-solid fa-wave-square"></i>
+          <h2>ONT Inhouse Validation</h2>
+          <p>Nanopore Validation Runs</p>
+        </a>
+
+        <a href="./short-read-long-read-comparison.html" class="nav-card">
+          <i class="fa-solid fa-code-compare"></i>
+          <h2>Short Read vs Long Read</h2>
+          <p>Short Read vs Long Read Comparison</p>
+        </a>
+      </main>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

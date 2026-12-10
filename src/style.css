@@ -129,6 +129,26 @@ body {
   opacity: 1;
 }
 
+/* A section with no data yet: shown, but not clickable */
+.nav-card.disabled {
+  cursor: default;
+}
+
+/* Dim the contents, not the card: main.js animates the card's own opacity to 1 */
+.nav-card.disabled > * {
+  opacity: 0.5;
+}
+
+.nav-card.disabled:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+  border-color: var(--border);
+}
+
+.nav-card.disabled:hover::before {
+  opacity: 0;
+}
+
 .nav-card i {
   font-size: 3rem;
   margin-bottom: 1.5rem;
@@ -302,10 +322,6 @@ body {
   color: var(--secondary);
   margin-top: 0.5rem;
   font-weight: 500;
-}
-
-.stat-hint.muted {
-  color: var(--text-muted);
 }
 
 /* ONT Validation table */

@@ -1,6 +1,3 @@
-import { fetchOntValidationRecords } from './ontValidation.js';
-import { fetchComparisonRecords } from './comparisonValidation.js';
-
 // Configurations for different tracker types
 const CONFIGS = {
   wgs: {
@@ -41,7 +38,7 @@ const CONFIGS = {
   'endometrial-samples': {
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1kb2ShLux391fKUXQOEd3pQOJ5LY2DUbQXv3uKof4Euk/export?format=csv&gid=0',
     title: 'Endometrial Samples Projects',
-    backLink: './tracker.html?type=taxonomy',
+    backLink: './taxonomy.html',
     mapping: (cols) => {
       const reportReleasedDate = cols[15];
       const rawDataDate = cols[11];
@@ -86,7 +83,7 @@ const CONFIGS = {
   'other-clinical-samples': {
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1kb2ShLux391fKUXQOEd3pQOJ5LY2DUbQXv3uKof4Euk/export?format=csv&gid=1873545939',
     title: 'Other Clinical Samples Projects',
-    backLink: './tracker.html?type=taxonomy',
+    backLink: './taxonomy.html',
     mapping: (cols) => {
       const reportReleasedDate = cols[15];
       const rawDataDate = cols[11];
@@ -246,7 +243,13 @@ let currentType = 'taxonomy'; // Default
 async function init() {
   const urlParams = new URLSearchParams(window.location.search);
   currentType = urlParams.get('type') || 'taxonomy';
-  
+
+  // Taxonomy 16S has its own section page now; send old ?type=taxonomy links there.
+  if (currentType === 'taxonomy') {
+    window.location.replace('./taxonomy.html');
+    return;
+  }
+
   if (!CONFIGS[currentType]) {
     console.error(`Invalid tracker type: ${currentType}`);
     currentType = 'taxonomy';
@@ -260,35 +263,7 @@ async function init() {
     backBtn.href = CONFIGS[currentType].backLink;
   }
 
-  // Taxonomy (16S) is a hub: Endometrial / Other Clinical Samples / Sepsis / ONT / SR vs LR cards. The counts,
-  // filters and sample cards belong to each category's own page (e.g. ?type=endometrial-samples).
-  const isHub = currentType === 'taxonomy';
-  document.querySelectorAll('.taxonomy-only').forEach(el => { el.style.display = isHub ? '' : 'none'; });
-  document.querySelectorAll('.list-only').forEach(el => { el.style.display = isHub ? 'none' : ''; });
-
   await fetchData();
-}
-
-// Record count from a validation-page loader (ONT, SR vs LR), for its card on the Taxonomy hub.
-async function fetchRecordCount(loadRecords, elementId) {
-  try {
-    const records = await loadRecords();
-    document.getElementById(elementId).textContent = records.length;
-  } catch (error) {
-    console.error(`Error fetching ${elementId} count:`, error);
-  }
-}
-
-// Number of samples in one category's sheet tab, for its card on the Taxonomy hub.
-async function fetchCategoryCount(type, elementId) {
-  try {
-    const response = await fetch(CONFIGS[type].sheetUrl);
-    if (!response.ok) throw new Error('Network response was not ok');
-    const records = parseCSV(await response.text(), type);
-    document.getElementById(elementId).textContent = records.length;
-  } catch (error) {
-    console.error(`Error fetching ${type} count:`, error);
-  }
 }
 
 async function fetchData() {
@@ -297,22 +272,10 @@ async function fetchData() {
   syncStatus.classList.add('syncing');
 
   try {
-    if (currentType === 'taxonomy') {
-      // Hub: only the card counts (Sepsis stays 0 until its sheet tab exists).
-      await Promise.all([
-        fetchCategoryCount('endometrial-samples', 'stat-endometrial'),
-        fetchCategoryCount('other-clinical-samples', 'stat-other-clinical'),
-        fetchRecordCount(fetchOntValidationRecords, 'stat-ont'),
-        fetchRecordCount(fetchComparisonRecords, 'stat-comparison'),
-      ]);
-      const now = new Date();
-      document.getElementById('last-loaded').textContent = `Last loaded: ${now.toLocaleDateString()}, ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
-    } else {
-      const response = await fetch(CONFIGS[currentType].sheetUrl);
-      if (!response.ok) throw new Error('Network response was not ok');
-      projects = parseCSV(await response.text());
-      updateUI();
-    }
+    const response = await fetch(CONFIGS[currentType].sheetUrl);
+    if (!response.ok) throw new Error('Network response was not ok');
+    projects = parseCSV(await response.text());
+    updateUI();
     setTimeout(() => {
       syncStatus.textContent = '';
       syncStatus.classList.remove('syncing');

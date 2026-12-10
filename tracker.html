@@ -27,50 +27,25 @@
     </header>
 
     <section class="stats-container" id="stats-container">
-      <div class="stat-card list-only">
+      <div class="stat-card">
         <div class="stat-value" id="stat-total">0</div>
         <div class="stat-label">Total Projects</div>
       </div>
-      <div class="stat-card list-only">
+      <div class="stat-card">
         <div class="stat-value" id="stat-completed">0</div>
         <div class="stat-label">Completed</div>
       </div>
-      <div class="stat-card list-only">
+      <div class="stat-card">
         <div class="stat-value" id="stat-active">0</div>
         <div class="stat-label">Active</div>
       </div>
-      <div class="stat-card list-only">
+      <div class="stat-card">
         <div class="stat-value" id="stat-waiting">0</div>
         <div class="stat-label">Waiting</div>
       </div>
-      <a class="stat-card clickable taxonomy-only" id="stat-endometrial-card" href="./tracker.html?type=endometrial-samples" style="display: none;">
-        <div class="stat-value" id="stat-endometrial">0</div>
-        <div class="stat-label">Endometrial</div>
-        <div class="stat-hint">Click to view samples</div>
-      </a>
-      <a class="stat-card clickable taxonomy-only" id="stat-other-clinical-card" href="./tracker.html?type=other-clinical-samples" style="display: none;">
-        <div class="stat-value" id="stat-other-clinical">0</div>
-        <div class="stat-label">Other Clinical Samples</div>
-        <div class="stat-hint">Click to view samples</div>
-      </a>
-      <div class="stat-card taxonomy-only" id="stat-sepsis-card" style="display: none;">
-        <div class="stat-value" id="stat-sepsis">0</div>
-        <div class="stat-label">Sepsis</div>
-        <div class="stat-hint muted">No samples yet</div>
-      </div>
-      <a class="stat-card clickable taxonomy-only" id="stat-ont-card" href="./ont-validation.html" style="display: none;">
-        <div class="stat-value" id="stat-ont">0</div>
-        <div class="stat-label">ONT Inhouse Validation</div>
-        <div class="stat-hint">Click to view samples</div>
-      </a>
-      <a class="stat-card clickable taxonomy-only" id="stat-comparison-card" href="./short-read-long-read-comparison.html" style="display: none;">
-        <div class="stat-value" id="stat-comparison">0</div>
-        <div class="stat-label">Short Read vs Long Read Comparison</div>
-        <div class="stat-hint">Click to view samples</div>
-      </a>
     </section>
 
-    <div class="controls list-only">
+    <div class="controls">
       <div class="filters" id="status-filters">
         <button class="filter-btn active" data-status="all">All</button>
         <button class="filter-btn" data-status="in progress">In Progress</button>
@@ -85,7 +60,7 @@
       </div>
     </div>
 
-    <main class="project-grid list-only" id="project-grid">
+    <main class="project-grid" id="project-grid">
       <!-- Project cards will be injected here -->
       <div class="loading-state">Loading project data...</div>
     </main>
