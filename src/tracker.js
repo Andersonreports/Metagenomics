@@ -260,45 +260,34 @@ async function init() {
     backBtn.href = CONFIGS[currentType].backLink;
   }
 
-  document.querySelectorAll('.taxonomy-only').forEach(card => {
-    card.style.display = currentType === 'taxonomy' ? '' : 'none';
-  });
-
-  const ontCard = document.getElementById('stat-ont-card');
-  if (ontCard) ontCard.style.display = currentType === 'taxonomy' ? '' : 'none';
-
-  const comparisonCard = document.getElementById('stat-comparison-card');
-  if (comparisonCard) comparisonCard.style.display = currentType === 'taxonomy' ? '' : 'none';
+  // Taxonomy (16S) is a hub: Endometrial / Other Clinical Samples / Sepsis / ONT / SR vs LR cards. The counts,
+  // filters and sample cards belong to each category's own page (e.g. ?type=endometrial-samples).
+  const isHub = currentType === 'taxonomy';
+  document.querySelectorAll('.taxonomy-only').forEach(el => { el.style.display = isHub ? '' : 'none'; });
+  document.querySelectorAll('.list-only').forEach(el => { el.style.display = isHub ? 'none' : ''; });
 
   await fetchData();
 }
 
-async function fetchOntValidationCount() {
+// Record count from a validation-page loader (ONT, SR vs LR), for its card on the Taxonomy hub.
+async function fetchRecordCount(loadRecords, elementId) {
   try {
-    const records = await fetchOntValidationRecords();
-    document.getElementById('stat-ont').textContent = records.length;
+    const records = await loadRecords();
+    document.getElementById(elementId).textContent = records.length;
   } catch (error) {
-    console.error('Error fetching ONT validation count:', error);
+    console.error(`Error fetching ${elementId} count:`, error);
   }
 }
 
-async function fetchComparisonCount() {
+// Number of samples in one category's sheet tab, for its card on the Taxonomy hub.
+async function fetchCategoryCount(type, elementId) {
   try {
-    const records = await fetchComparisonRecords();
-    document.getElementById('stat-comparison').textContent = records.length;
-  } catch (error) {
-    console.error('Error fetching comparison count:', error);
-  }
-}
-
-async function fetchOtherClinicalCount() {
-  try {
-    const response = await fetch(CONFIGS['other-clinical-samples'].sheetUrl);
+    const response = await fetch(CONFIGS[type].sheetUrl);
     if (!response.ok) throw new Error('Network response was not ok');
-    const records = parseCSV(await response.text(), 'other-clinical-samples');
-    document.getElementById('stat-other-clinical').textContent = records.length;
+    const records = parseCSV(await response.text(), type);
+    document.getElementById(elementId).textContent = records.length;
   } catch (error) {
-    console.error('Error fetching other clinical samples count:', error);
+    console.error(`Error fetching ${type} count:`, error);
   }
 }
 
@@ -308,17 +297,21 @@ async function fetchData() {
   syncStatus.classList.add('syncing');
 
   try {
-    const response = await fetch(CONFIGS[currentType].sheetUrl);
-    if (!response.ok) throw new Error('Network response was not ok');
-    const csvText = await response.text();
-    projects = parseCSV(csvText);
-    updateUI();
     if (currentType === 'taxonomy') {
-      // The Taxonomy page lists the "Endometrial sample" tab, so its count is the endometrial count.
-      document.getElementById('stat-endometrial').textContent = projects.length;
-      await fetchOtherClinicalCount();
-      await fetchOntValidationCount();
-      await fetchComparisonCount();
+      // Hub: only the card counts (Sepsis stays 0 until its sheet tab exists).
+      await Promise.all([
+        fetchCategoryCount('endometrial-samples', 'stat-endometrial'),
+        fetchCategoryCount('other-clinical-samples', 'stat-other-clinical'),
+        fetchRecordCount(fetchOntValidationRecords, 'stat-ont'),
+        fetchRecordCount(fetchComparisonRecords, 'stat-comparison'),
+      ]);
+      const now = new Date();
+      document.getElementById('last-loaded').textContent = `Last loaded: ${now.toLocaleDateString()}, ${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+    } else {
+      const response = await fetch(CONFIGS[currentType].sheetUrl);
+      if (!response.ok) throw new Error('Network response was not ok');
+      projects = parseCSV(await response.text());
+      updateUI();
     }
     setTimeout(() => {
       syncStatus.textContent = '';
