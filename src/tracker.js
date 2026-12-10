@@ -41,7 +41,7 @@ const CONFIGS = {
   'endometrial-samples': {
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1kb2ShLux391fKUXQOEd3pQOJ5LY2DUbQXv3uKof4Euk/export?format=csv&gid=0',
     title: 'Endometrial Samples Projects',
-    backLink: './wgs.html',
+    backLink: './tracker.html?type=taxonomy',
     mapping: (cols) => {
       const reportReleasedDate = cols[15];
       const rawDataDate = cols[11];
@@ -80,6 +80,28 @@ const CONFIGS = {
         type: cols[7] || 'Short-Gun',
         note: cols[2] ? `Run: ${cols[2]}` : '',
         link: '#'
+      };
+    }
+  },
+  'other-clinical-samples': {
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/1kb2ShLux391fKUXQOEd3pQOJ5LY2DUbQXv3uKof4Euk/export?format=csv&gid=1873545939',
+    title: 'Other Clinical Samples Projects',
+    backLink: './tracker.html?type=taxonomy',
+    mapping: (cols) => {
+      const reportReleasedDate = cols[15];
+      const rawDataDate = cols[11];
+      let status = 'WAITING';
+      if (reportReleasedDate && reportReleasedDate.trim()) status = 'COMPLETED';
+      else if (rawDataDate && rawDataDate.trim()) status = 'IN PROGRESS';
+
+      return {
+        id: cols[5] || cols[3] || `#${cols[0]}`,
+        name: cols[1] || 'Unnamed Sample',
+        pi: cols[10] || 'N/A',
+        status: status,
+        type: cols[6] || 'Other Clinical Samples',
+        note: cols[8] ? `Sample: ${cols[8]}` : '',
+        link: cols[16] || '#'
       };
     }
   },
@@ -238,6 +260,10 @@ async function init() {
     backBtn.href = CONFIGS[currentType].backLink;
   }
 
+  document.querySelectorAll('.taxonomy-only').forEach(card => {
+    card.style.display = currentType === 'taxonomy' ? '' : 'none';
+  });
+
   const ontCard = document.getElementById('stat-ont-card');
   if (ontCard) ontCard.style.display = currentType === 'taxonomy' ? '' : 'none';
 
@@ -265,6 +291,17 @@ async function fetchComparisonCount() {
   }
 }
 
+async function fetchOtherClinicalCount() {
+  try {
+    const response = await fetch(CONFIGS['other-clinical-samples'].sheetUrl);
+    if (!response.ok) throw new Error('Network response was not ok');
+    const records = parseCSV(await response.text(), 'other-clinical-samples');
+    document.getElementById('stat-other-clinical').textContent = records.length;
+  } catch (error) {
+    console.error('Error fetching other clinical samples count:', error);
+  }
+}
+
 async function fetchData() {
   const syncStatus = document.getElementById('sync-status');
   syncStatus.textContent = 'Syncing...';
@@ -277,6 +314,9 @@ async function fetchData() {
     projects = parseCSV(csvText);
     updateUI();
     if (currentType === 'taxonomy') {
+      // The Taxonomy page lists the "Endometrial sample" tab, so its count is the endometrial count.
+      document.getElementById('stat-endometrial').textContent = projects.length;
+      await fetchOtherClinicalCount();
       await fetchOntValidationCount();
       await fetchComparisonCount();
     }
@@ -291,14 +331,14 @@ async function fetchData() {
   }
 }
 
-function parseCSV(csv) {
+function parseCSV(csv, type = currentType) {
   const lines = csv.split(/\r?\n/);
   const result = [];
-  const config = CONFIGS[currentType];
-  
+  const config = CONFIGS[type];
+
   // Dynamic header detection
   let headerIndex = -1;
-  const headerMarker = config.headerMarker || (currentType === 'wgs' ? 'ID' : 'S.NO');
+  const headerMarker = config.headerMarker || (type === 'wgs' ? 'ID' : 'S.NO');
   const matchesHeader = config.headerMarker
     ? (line) => line.includes(headerMarker)
     : (line) => line.trim().startsWith(headerMarker);

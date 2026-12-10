@@ -304,6 +304,10 @@ body {
   font-weight: 500;
 }
 
+.stat-hint.muted {
+  color: var(--text-muted);
+}
+
 /* ONT Validation table */
 .ont-table-section {
   padding: 1rem 5% 3rem;
