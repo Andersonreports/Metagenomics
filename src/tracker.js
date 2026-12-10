@@ -60,6 +60,29 @@ const CONFIGS = {
       };
     }
   },
+  'short-gun': {
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/1kb2ShLux391fKUXQOEd3pQOJ5LY2DUbQXv3uKof4Euk/gviz/tq?tqx=out:csv&sheet=Short_Gun',
+    title: 'Short-Gun Projects',
+    backLink: './index.html',
+    headerMarker: 'S.NO',
+    mapping: (cols) => {
+      const reportReleasedDate = cols[16];
+      const rawDataDate = cols[12];
+      let status = 'WAITING';
+      if (reportReleasedDate && reportReleasedDate.trim()) status = 'COMPLETED';
+      else if (rawDataDate && rawDataDate.trim()) status = 'IN PROGRESS';
+
+      return {
+        id: cols[5] || cols[3] || `#${cols[0]}`,
+        name: cols[1] || 'Unnamed Sample',
+        pi: 'N/A',
+        status: status,
+        type: cols[7] || 'Short-Gun',
+        note: cols[2] ? `Run: ${cols[2]}` : '',
+        link: '#'
+      };
+    }
+  },
   'gut-microbiome': {
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1kb2ShLux391fKUXQOEd3pQOJ5LY2DUbQXv3uKof4Euk/export?format=csv&gid=313361967',
     title: 'Gut Microbiome Projects',
